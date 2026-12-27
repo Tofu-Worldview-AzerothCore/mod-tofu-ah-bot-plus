@@ -2616,7 +2616,8 @@ void AuctionHouseBot::PopulateVendorItemsPrices()
     // Size by max entry + 1 so the highest entry itself is a valid index
     vendorItemsPrices = std::vector<uint32>(maxItemID + 1, UINT32_MAX);
 
-    // Tofu: only vendors that sell for gold (ExtendedCost 0) count, and the cap is what a player pays per item there (BuyPrice / BuyCount), so token-only items are not capped and no vendor item can be resold to the bot at a profit. Trade Goods are no longer skipped.
+    // Tofu: only gold-cost vendors (ExtendedCost 0) count, capped at the per-item price (BuyPrice / BuyCount).
+    // Token-only items are not capped, Trade Goods are included, and no vendor item can be resold to the bot at a profit.
     QueryResult result = WorldDatabase.Query("SELECT v.entry, CAST(MIN(FLOOR(GREATEST(v.BuyPrice, 0) / GREATEST(v.BuyCount, 1))) AS UNSIGNED) AS VendorCost FROM item_template v JOIN npc_vendor p ON v.entry = p.item WHERE p.ExtendedCost = 0 GROUP BY v.entry");
     if (result)
     {
